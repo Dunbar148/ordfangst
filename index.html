@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ordfangst</title>
+<style>
+:root{--ink:#1d2033;--accent:#ff5d73;--ok:#2bb673;--gold:#ffc83d;--soft:#eef1ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Avenir Next","Nunito","Trebuchet MS",system-ui,sans-serif;background:radial-gradient(circle at 50% -10%,#5b6fd0,#1d2b53 65%);color:var(--ink);min-height:100vh;overflow-x:hidden}
+#top{max-width:1000px;margin:0 auto;padding:12px 16px 0;display:flex;gap:10px;align-items:center;color:#fff;font-weight:700}
+#top .logo{font-size:1.5rem;letter-spacing:.5px;margin-right:auto;cursor:pointer}
+#top .pill{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px}
+#top button{padding:6px 12px;font-size:1rem;box-shadow:none;background:rgba(255,255,255,.15);color:#fff}
+#app{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:28px;padding:24px;box-shadow:0 10px 0 rgba(0,0,0,.18);margin-bottom:16px}
+h1,h2,h3{margin:.2em 0}
+p{line-height:1.5}
+button{font:inherit;cursor:pointer;border:none;border-radius:18px;padding:14px 22px;font-size:1.15rem;font-weight:700;background:var(--soft);color:var(--ink);box-shadow:0 5px 0 #c9cfee;transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9cfee}
+button.primary{background:var(--accent);color:#fff;box-shadow:0 5px 0 #c23c50}
+button.ok{background:var(--ok);color:#fff;box-shadow:0 5px 0 #1c8a55}
+button.small{padding:8px 14px;font-size:1rem}
+input,textarea{font:inherit;font-size:1.4rem;padding:12px 16px;border-radius:16px;border:3px solid #d5daf5;width:100%;outline:none}
+input:focus,textarea:focus{border-color:#7b8cff}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.muted{color:#6b7090}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.portal{border-radius:28px;padding:22px;color:#fff;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.2);transition:transform .15s;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+.portal:hover{transform:translateY(-4px) rotate(-.5deg)}
+.portal .ico{font-size:3rem}
+.portal h2{font-size:1.6rem}
+.p1{background:linear-gradient(135deg,#ff8a3d,#ff5d73)}
+.p2{background:linear-gradient(135deg,#3dd6c6,#4c7cf0)}
+.p3{background:linear-gradient(135deg,#9b6bff,#5b3fb5)}
+.scene{background:linear-gradient(#c6ecff 0,#e6f7ff 58%,#8fdc8a 58%,#6cc46a 100%);border-radius:24px;height:270px;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.scene .cre{width:220px;height:220px;margin-bottom:6px}
+.bubble{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:8px 16px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.1);white-space:nowrap}
+.pips{position:absolute;top:14px;right:16px;display:flex;gap:6px}
+.pip{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #7b8cff}
+.pip.on{background:var(--gold);border-color:#e0a200}
+.word{font-size:3rem;font-weight:800;letter-spacing:4px;text-align:center;margin:18px 0 8px;min-height:72px;font-family:"Avenir Next Rounded","Avenir Next",system-ui}
+.word span{display:inline-block;padding:0 2px;border-radius:8px;transition:color .1s}
+.word .d{color:var(--ok)}
+.word .c{background:#fff1a8;color:var(--ink);animation:pulse 1s infinite}
+.word .t{color:#9aa0c0}
+.word.sentence{font-size:1.9rem;letter-spacing:1px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{50%{transform:translateY(-3px)}}
+.wiggle{animation:wiggle .5s}
+@keyframes wiggle{25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+.kb{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+.kb .r{display:flex;gap:6px}
+.key{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;border:2px solid rgba(0,0,0,.08);position:relative;opacity:.75}
+.key.home::after{content:"";position:absolute;bottom:6px;width:12px;height:3px;border-radius:2px;background:rgba(0,0,0,.45)}
+.key.next{opacity:1;outline:4px solid #1d2033;transform:translateY(-3px) scale(1.12);z-index:2}
+.key.bad{background:#ff8b8b!important}
+.key.space{width:300px}
+.fhint{text-align:center;margin-top:8px;font-weight:700;color:#4a4f70}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-weight:800;font-size:.85rem}
+.sent{font-size:1.7rem;line-height:2.2;text-align:center;margin:16px 0}
+.sent button{font-size:1.6rem;padding:2px 10px;margin:2px;background:#fff;box-shadow:0 3px 0 #d5daf5;border:2px solid #e6e9fb}
+.sent button.glow{animation:glow 1s infinite;border-color:var(--gold)}
+.sent button.wrong{background:#ffe1e1;text-decoration:line-through}
+.sent button.fixed{background:#d8f7e5;border-color:var(--ok)}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(255,200,61,.5)}}
+.cage{position:relative;width:180px;height:180px;margin:0 auto}
+.cage .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22px,#55597a 22px 28px);border-radius:16px;border:6px solid #55597a;transition:transform .8s,opacity .8s}
+.cage.open .bars{transform:translateY(-200px);opacity:0}
+.why{background:#eafaf1;border-radius:16px;padding:12px 16px;font-size:1.15rem;margin-top:12px}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;background:#eceffd;margin:4px;font-weight:700}
+.chip.on{background:#d8f7e5;color:#147a45}
+.bank span{display:inline-block;background:#fff6d6;border-radius:12px;padding:6px 10px;margin:4px;font-size:1.05rem}
+.meter{height:18px;background:#eceffd;border-radius:999px;overflow:hidden}
+.meter div{height:100%;background:linear-gradient(90deg,#ffc83d,#ff5d73);transition:width .3s}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dexc{background:#f6f7ff;border-radius:20px;padding:10px;text-align:center;cursor:pointer;position:relative}
+.dexc svg{width:110px;height:110px}
+.dexc .nm{font-weight:800}
+.dexcard{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
+@media(max-width:700px){.dexcard{grid-template-columns:1fr}.key{width:28px;height:36px;font-size:.85rem}.key.space{width:180px}}
+.overlay{position:fixed;inset:0;background:rgba(15,20,50,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay .card{max-width:560px;width:100%;text-align:center;animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}80%{transform:scale(1.04)}100%{transform:scale(1)}}
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:60;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.catchball{position:absolute;inset:0;margin:auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(150,220,255,.55) 40%,rgba(120,120,255,.35));border:4px solid rgba(255,255,255,.9);animation:catchb 1.4s forwards}
+@keyframes catchb{0%{transform:scale(0)}40%{transform:scale(1)}100%{transform:scale(.25) translateY(250px);opacity:.9}}
+.vanish{transition:transform .9s .3s,opacity .9s .3s;transform:scale(.2) translateY(200px);opacity:0}
+.visitor{position:fixed;right:16px;bottom:10px;display:flex;align-items:flex-end;gap:6px;animation:peek .6s;z-index:5}
+.visitor svg{width:110px;height:110px}
+.visitor .say{background:#fff;border-radius:16px;padding:10px 14px;max-width:260px;font-weight:600;box-shadow:0 4px 0 rgba(0,0,0,.15);margin-bottom:60px}
+@keyframes peek{from{transform:translateY(140px)}}
+.egg{font-size:2.6rem;display:inline-block}
+.egg.wob{animation:wiggle 1s infinite}
+.evolve{animation:evolve 1.2s}
+@keyframes evolve{0%,100%{filter:none}30%,60%{filter:brightness(3)}}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{padding:6px 8px;border-bottom:1px solid #e6e9fb;text-align:left}
+.foot{text-align:center;margin:30px 0 10px}
+.foot a{color:rgba(255,255,255,.5);cursor:pointer;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="app"></div>
+<script>
+// ---------- state ----------
+const KEY='ordfangst-v1', EGG_GOAL=60;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let S=load(), cur=null, keyHandler=null, M={};
+function fresh(){return{name:'',caught:[],egg:0,stars:0,lvl:{fangst:1,rydd:1},log:[],muted:false,missAll:{}}}
+function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}updateTop()}
+document.addEventListener('keydown',e=>{if(keyHandler)keyHandler(e)});
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- creatures (original) ----------
+const SPECIES=[
+{id:'flammis',name:'Flammis',type:'Ild',tc:'#ff6b3d',c1:'#ff9a4d',c2:'#ffe0a3',ears:'pointy',tail:'flame'},
+{id:'drapo',name:'Dråpo',type:'Vann',tc:'#3a9bdc',c1:'#5cc8f5',c2:'#d4f3ff',ears:'none',head:'fin',tail:'round'},
+{id:'mosling',name:'Mosling',type:'Gress',tc:'#3fa34d',c1:'#6fd17b',c2:'#e0f9c6',ears:'round',head:'leaf',tail:'leaf'},
+{id:'lynka',name:'Lynka',type:'Lyn',tc:'#2a8fd6',c1:'#7ad3ff',c2:'#eafaff',ears:'round',head:'tuft',tail:'zigzag'},
+{id:'steinar',name:'Steinar',type:'Stein',tc:'#8a6f55',c1:'#a8978a',c2:'#e6dccf',ears:'round',head:'bumps'},
+{id:'snofnugg',name:'Snøfnugg',type:'Is',tc:'#4fb3d9',c1:'#b6ecff',c2:'#ffffff',ears:'pointy',head:'crystal',tail:'round'},
+{id:'skyggis',name:'Skyggis',type:'Skygge',tc:'#6a4c9c',c1:'#8a6cc0',c2:'#d9ccf7',ears:'long',tail:'wisp'},
+{id:'fjaero',name:'Fjæro',type:'Luft',tc:'#e86a9a',c1:'#ffb8cc',c2:'#fff0f5',ears:'none',head:'tuft',wings:true},
+{id:'glimt',name:'Glimt',type:'Stjerne',tc:'#18a999',c1:'#4fdccc',c2:'#e3fffa',ears:'none',head:'star',tail:'round'},
+{id:'soppa',name:'Soppa',type:'Sopp',tc:'#d63a4a',c1:'#f3e3c7',c2:'#fffaf0',ears:'none',head:'cap'},
+{id:'bobbel',name:'Bobbel',type:'Vann',tc:'#3a6bdc',c1:'#7d9bff',c2:'#dde5ff',ears:'round',head:'bubble',tail:'round'},
+{id:'trollo',name:'Trollo',type:'Troll',tc:'#5c8a47',c1:'#8fb57a',c2:'#e2efd6',ears:'long',head:'tuft',tail:'wisp',nose:true},
+];
+const SP=id=>SPECIES.find(s=>s.id===id);
+function creatureSVG(sp,o={}){
+  const st=o.stage||1, mood=o.mood||'happy', D='#2a2340';
+  let back='',mid='',front='';
+  const c1=sp.c1,c2=sp.c2;
+  if(sp.wings)back+=`<ellipse cx="50" cy="110" rx="34" ry="18" transform="rotate(-30 50 110)" fill="${c2}" stroke="${D}" stroke-width="3"/><ellipse cx="150" cy="110" rx="34" ry="18" transform="rotate(30 150 110)" fill="${c2}" stroke="${D}" stroke-width="3"/>`;
+  const T={flame:`<path d="M140 145 q45 -8 38 -55 q-10 15 -20 10 q5 -25 -12 -38 q2 28 -22 45z" fill="#ff5d3d" stroke="${D}" stroke-width="3"/><path d="M148 138 q22 -6 20 -30 q-8 8 -14 5 q2 -12 -6 -18 q0 15 -10 25z" fill="#ffd166"/>`,
+    zigzag:`<polyline points="140,145 172,125 158,112 188,82" fill="none" stroke="${D}" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><polyline points="140,145 172,125 158,112 188,82" fill="none" stroke="${c1}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`,
+    leaf:`<path d="M145 148 Q195 145 188 98 Q158 108 145 148Z" fill="#3fa34d" stroke="${D}" stroke-width="3"/>`,
+    wisp:`<path d="M145 140 Q195 155 180 105 Q172 130 152 122Z" fill="${c1}" stroke="${D}" stroke-width="3"/>`,
+    round:`<circle cx="160" cy="150" r="15" fill="${c1}" stroke="${D}" stroke-width="3"/>`};
+  if(sp.tail)back+=T[sp.tail];
+  const E={pointy:`<path d="M64 98 L52 42 L92 80Z" fill="${c1}" stroke="${D}" stroke-width="3"/><path d="M136 98 L148 42 L108 80Z" fill="${c1}" stroke="${D}" stroke-width="3"/><path d="M66 88 L58 56 L82 80Z" fill="${c2}"/><path d="M134 88 L142 56 L118 80Z" fill="${c2}"/>`,
+    round:`<circle cx="64" cy="82" r="17" fill="${c1}" stroke="${D}" stroke-width="3"/><circle cx="136" cy="82" r="17" fill="${c1}" stroke="${D}" stroke-width="3"/><circle cx="64" cy="82" r="8" fill="${c2}"/><circle cx="136" cy="82" r="8" fill="${c2}"/>`,
+    long:`<path d="M72 90 Q48 32 60 18 Q82 40 90 82Z" fill="${c1}" stroke="${D}" stroke-width="3"/><path d="M128 90 Q152 32 140 18 Q118 40 110 82Z" fill="${c1}" stroke="${D}" stroke-width="3"/>`};
+  if(sp.ears&&E[sp.ears])back+=E[sp.ears];
+  const H={leaf:`<path d="M100 78 Q84 45 100 28 Q116 45 100 78Z" fill="#3fa34d" stroke="${D}" stroke-width="3"/><path d="M100 76 L100 40" stroke="#2a7a37" stroke-width="2"/>`,
+    fin:`<path d="M84 82 Q100 30 122 80Z" fill="${c2}" stroke="${D}" stroke-width="3"/>`,
+    crystal:`<path d="M86 82 L92 48 L100 82Z M100 80 L108 36 L116 82Z" fill="#e6f9ff" stroke="${D}" stroke-width="3" stroke-linejoin="round"/>`,
+    star:`<path d="M100 78 L100 48" stroke="${D}" stroke-width="3"/><path d="M100 26 L105 38 L118 39 L108 47 L111 60 L100 53 L89 60 L92 47 L82 39 L95 38Z" fill="#ffd84d" stroke="${D}" stroke-width="3" stroke-linejoin="round"/>`,
+    bubble:`<circle cx="100" cy="52" r="15" fill="rgba(255,255,255,.6)" stroke="${D}" stroke-width="3"/><circle cx="118" cy="34" r="7" fill="rgba(255,255,255,.6)" stroke="${D}" stroke-width="2"/>`,
+    tuft:`<path d="M90 82 Q92 52 100 70 Q104 46 112 82Z" fill="${c2}" stroke="${D}" stroke-width="3"/>`};
+  if(sp.head&&H[sp.head])back+=H[sp.head];
+  // body
+  mid+=`<ellipse cx="78" cy="174" rx="16" ry="10" fill="${c1}" stroke="${D}" stroke-width="3"/><ellipse cx="122" cy="174" rx="16" ry="10" fill="${c1}" stroke="${D}" stroke-width="3"/>`;
+  mid+=`<ellipse cx="100" cy="125" rx="56" ry="52" fill="${c1}" stroke="${D}" stroke-width="3.5"/><ellipse cx="100" cy="143" rx="32" ry="27" fill="${c2}"/>`;
+  if(sp.head==='cap')front+=`<path d="M36 112 Q100 0 164 112 Q100 96 36 112Z" fill="#e63946" stroke="${D}" stroke-width="3.5"/><circle cx="76" cy="78" r="9" fill="#fff"/><circle cx="114" cy="62" r="11" fill="#fff"/><circle cx="138" cy="92" r="7" fill="#fff"/>`;
+  if(sp.head==='bumps')front+=`<circle cx="72" cy="88" r="7" fill="${c2}"/><circle cx="100" cy="78" r="8" fill="${c2}"/><circle cx="128" cy="88" r="7" fill="${c2}"/>`;
+  // face
+  if(mood==='sleep')front+=`<path d="M72 116 q8 6 16 0 M112 116 q8 6 16 0" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="140" y="80" font-size="22" font-weight="800" fill="#7b8cff">z</text><text x="154" y="62" font-size="16" font-weight="800" fill="#7b8cff">z</text>`;
+  else front+=`<ellipse cx="80" cy="114" rx="9" ry="${mood==='surprised'?13:11}" fill="${D}"/><ellipse cx="120" cy="114" rx="9" ry="${mood==='surprised'?13:11}" fill="${D}"/><circle cx="83" cy="109" r="3.5" fill="#fff"/><circle cx="123" cy="109" r="3.5" fill="#fff"/>`;
+  front+=`<ellipse cx="64" cy="132" rx="9" ry="6" fill="#ff8fa3" opacity=".7"/><ellipse cx="136" cy="132" rx="9" ry="6" fill="#ff8fa3" opacity=".7"/>`;
+  if(sp.nose)front+=`<ellipse cx="100" cy="128" rx="10" ry="7" fill="${sp.tc}" stroke="${D}" stroke-width="2"/>`;
+  front+= mood==='surprised'?`<ellipse cx="100" cy="142" rx="6" ry="8" fill="${D}"/>`:`<path d="M90 ${sp.nose?140:134} q10 10 20 0" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  // evolution extras
+  if(st>=2)front+=`<path d="M70 82 L62 60 L80 74Z M130 82 L138 60 L120 74Z" fill="#ffd84d" stroke="${D}" stroke-width="2.5"/>`;
+  if(st>=3){back=`<circle cx="100" cy="115" r="92" fill="none" stroke="#ffd84d" stroke-width="5" stroke-dasharray="4 10" opacity=".9"/>`+back;front+=`<path d="M80 40 L88 22 L100 36 L112 22 L120 40Z" fill="#ffd84d" stroke="${D}" stroke-width="3" stroke-linejoin="round" transform="translate(0 ${sp.head?-14:20})"/>`}
+  let spark='';
+  if(o.shiny)spark=`<text x="18" y="40" font-size="26">✨</text><text x="160" y="190" font-size="22">✨</text>`;
+  const sc=.82+st*.06;
+  let filt='';
+  if(o.unknown)filt='filter:brightness(0);opacity:.75;';
+  else if(o.shiny)filt='filter:hue-rotate(150deg) saturate(1.3);';
+  return `<svg viewBox="0 0 200 200" class="${o.cls||''}" style="${o.style||''}"><g style="${filt}" transform="translate(100 110) scale(${sc}) translate(-100 -110)">${back}${mid}${front}</g>${o.unknown?'':spark}</svg>`;
+}
+
+// ---------- sound, speech, confetti, modal ----------
+let AC=null;
+function tone(freqs,dur=.09,type='sine',vol=.08){if(S.muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur*1.6);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur*1.7);t+=dur})}catch(e){}}
+const sfx={tick:()=>tone([880],.05,'triangle',.05),bad:()=>tone([200],.12,'sine',.05),word:()=>tone([660,880],.08,'triangle'),catch:()=>tone([523,659,784,1047],.11,'triangle'),shiny:()=>tone([784,988,1175,1568,1976],.1,'square',.05),up:()=>tone([392,523,659,784,1047],.08,'triangle')};
+let voices=[];function loadVoices(){voices=('speechSynthesis' in window)?speechSynthesis.getVoices():[]}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const norVoice=()=>voices.find(v=>/^(nb|no|nn)/i.test(v.lang));
+function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';const v=norVoice();if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}
+function confetti(n=50){const cs=['#ff5d73','#ffc83d','#2bb673','#4c7cf0','#9b6bff','#3dd6c6'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=rnd(cs);d.style.animationDelay=Math.random()*.5+'s';d.style.borderRadius=Math.random()<.5?'50%':'3px';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function modal(html){closeModal();const o=document.createElement('div');o.className='overlay';o.id='ov';o.innerHTML=`<div class="card">${html}</div>`;document.body.appendChild(o)}
+function closeModal(){const o=$('#ov');if(o)o.remove()}
+
+// ---------- top bar & navigation ----------
+function updateTop(){
+  $('#top').innerHTML=`<span class="logo" onclick="goHome()">✨ Ordfangst</span>
+  <span class="pill" title="Stjerner">⭐ ${S.stars}</span>
+  <span class="pill" title="Samlingen">📖 ${S.caught.length}</span>
+  <button onclick="toggleMute()">${S.muted?'🔇':'🔊'}</button>
+  ${S.name?'<button onclick="goHome()">🏠</button>':''}`;
+}
+function toggleMute(){S.muted=!S.muted;save()}
+function goHome(){if(cur)return endMode();hub()}
+function clearVisitor(){const v=$('.visitor');if(v)v.remove()}
+
+// ---------- start: name & energy ----------
+function start(){
+  updateTop();
+  if(!S.name){
+    app.innerHTML=`<div class="card center"><div style="width:200px;margin:0 auto">${creatureSVG(SP('glimt'),{mood:'surprised'})}</div>
+    <h1>Hei! Jeg er Glimt ⭐</h1><p class="big" style="font-size:1.3rem">Jeg passer på en verden full av skapninger som elsker ord.<br>Hva skal jeg kalle deg?</p>
+    <div class="row" style="max-width:480px;margin:0 auto"><input id="nm" placeholder="Skriv navnet ditt" autocomplete="off" onkeydown="if(event.key==='Enter')setName()"><button class="primary" onclick="setName()">OK!</button></div></div>`;
+    setTimeout(()=>$('#nm').focus(),50);return;
+  }
+  energy();
+}
+function setName(){const v=$('#nm').value.trim();if(!v){$('#nm').classList.add('shake');setTimeout(()=>$('#nm').classList.remove('shake'),300);return}S.name=v;save();sfx.up();energy()}
+function energy(){
+  clearVisitor();
+  const sp=SP('lynka');
+  app.innerHTML=`<div class="card center"><h1>Hei, ${esc(S.name)}! 👋</h1><p style="font-size:1.3rem">Hvor mye energi har du i dag? Alle svar er helt fine.</p>
+  <div class="grid3">
+   <div class="dexc" onclick="setEnergy('lav')"><div style="width:150px;margin:auto">${creatureSVG(sp,{mood:'sleep'})}</div><h2>🪫 Lite</h2><div class="muted">En rolig dag</div></div>
+   <div class="dexc" onclick="setEnergy('middels')"><div style="width:150px;margin:auto">${creatureSVG(sp)}</div><h2>🔋 Middels</h2><div class="muted">Helt vanlig</div></div>
+   <div class="dexc" onclick="setEnergy('høy')"><div style="width:150px;margin:auto">${creatureSVG(sp,{mood:'surprised',stage:2})}</div><h2>⚡ Masse!</h2><div class="muted">Klar for eventyr</div></div>
+  </div></div>`;
+}
+function setEnergy(e){S.energy=e;S.energyAt=Date.now();save();
+  const msg={lav:'Helt greit! Vi tar det rolig og kort i dag. 💤',middels:'Supert! La oss finne noen skapninger. 🌿',høy:'Wow! Da går vi for de sjeldne! ⚡'}[e];
+  modal(`<h2>${msg}</h2><button class="primary" onclick="closeModal();hub()">Videre</button>`)}
+const goalFor=(lav,mid,hoy)=>({lav,middels:mid,'høy':hoy})[S.energy||'middels'];
+
+// ---------- hub ----------
+const VISITS=["Jeg har spist 400 blåbær i dag. Nå er jeg 4 % blåbær.","Psst … noen skapninger er SKINNENDE. Har du sett en?","Jeg prøvde å fange en sky. Den var litt for luftig.","Visste du at Snøfnugg nyser snø?","Rotemakeren rotet til sokkeskuffen min også! 😤","Jeg øver på å skrive navnet mitt med halen.","Hvis du skriver om meg, kan jeg utvikle meg! 👀","Jeg fant en stein som ligner på Steinar. Det var Steinar.","Egget ditt rister litt. Det er visst sultent på bokstaver."];
+function hub(){
+  cur=null;keyHandler=null;
+  if(!S.energy||Date.now()-(S.energyAt||0)>3*3600e3)return energy();
+  if(S.egg>=EGG_GOAL)return hatch();
+  const pct=Math.min(100,Math.round(S.egg/EGG_GOAL*100));
+  app.innerHTML=`<div class="card"><div class="row"><div style="flex:1"><h1>Hei, ${esc(S.name)}!</h1><p class="muted" style="margin:0">Hvor vil du dra i dag? Energi: ${({lav:'🪫 lite',middels:'🔋 middels','høy':'⚡ masse'})[S.energy]} · <a href="#" onclick="energy();return false">endre</a></p></div>
+   <div style="min-width:220px"><div class="row"><span class="egg ${pct>75?'wob':''}">🥚</span><div style="flex:1"><b>Mystisk egg</b><div class="meter"><div style="width:${pct}%"></div></div><small class="muted">Klekkes av bokstavene du skriver</small></div></div></div></div></div>
+  <div class="grid3">
+   <div class="portal p1" onclick="startFangst()"><div class="ico">🎯</div><div><h2>Fang skapninger</h2><div>Skriv ord for å fange ville skapninger. Noen er skinnende!</div></div></div>
+   <div class="portal p2" onclick="startForsker()"><div class="ico">🔬</div><div><h2>Skapningsforsker</h2><div>Oppdag en ny skapning, gi den navn og skriv om den. Den utvikler seg mens du skriver!</div></div></div>
+   <div class="portal p3" onclick="startRydd()"><div class="ico">🗺️</div><div><h2>Ordbyen</h2><div>Rotemakeren har rotet til skiltene. Finn feilene og befri skapningene!</div></div></div>
+  </div>
+  <div class="card row" style="margin-top:16px;justify-content:space-between"><div><h2 style="margin:0">📖 Samlingen min</h2><span class="muted">${S.caught.length} skapninger · ${S.caught.filter(c=>c.shiny).length} skinnende · ${S.caught.filter(c=>c.entry).length} med forskertekst</span></div><button onclick="collection()">Åpne</button></div>
+  <div class="foot"><a onclick="parent_()">For voksne</a></div>`;
+  clearVisitor();
+  if(Math.random()<.6)setTimeout(()=>{if(cur||!$('.portal'))return;const v=document.createElement('div');v.className='visitor';v.innerHTML=`<div class="say">${rnd(VISITS)}</div>${creatureSVG(rnd(SPECIES))}`;v.onclick=()=>v.remove();document.body.appendChild(v)},900);
+}
+function hatch(){
+  S.egg-=EGG_GOAL;const sp=rnd(SPECIES),shiny=Math.random()<.3;
+  S.caught.push({sp:sp.id,shiny,nick:'',entry:'',stage:1,from:'egg',at:Date.now()});save();
+  app.innerHTML='';
+  modal(`<div class="egg wob" style="font-size:6rem" id="eg">🥚</div><h2>Egget rister …</h2>`);
+  setTimeout(()=>{sfx[shiny?'shiny':'catch']();confetti(shiny?120:60);modal(`<div style="width:220px;margin:auto">${creatureSVG(sp,{shiny,mood:'surprised'})}</div><h1>${shiny?'✨ SKINNENDE ':''}${sp.name} klekket!</h1><p>Bokstavene dine klekket egget. Den er din nå!</p><button class="primary" onclick="closeModal();hub()">Hurra!</button>`)},1600);
+}
+
+// ---------- session bookkeeping ----------
+function newSession(mode){cur={mode,energy:S.energy,start:Date.now(),words:0,letters:0,errors:0,miss:{},extra:{}};clearVisitor()}
+function endMode(extraMsg){
+  keyHandler=null;
+  const c=cur;if(!c)return hub();
+  c.secs=Math.round((Date.now()-c.start)/1000);
+  modal(`${extraMsg||''}<h2>Hvor gøy var dette?</h2><div class="row" style="justify-content:center;font-size:2.4rem">
+  ${['😴','😐','🙂','🤩'].map((e,i)=>`<button style="font-size:2.4rem" onclick="rate(${i+1})">${e}</button>`).join('')}</div>`);
+}
+function rate(r){const c=cur;S.log.push({t:new Date().toISOString(),mode:c.mode,energy:c.energy,secs:c.secs,words:c.words,letters:c.letters,errors:c.errors,level:S.lvl[c.mode]||'',extra:c.extra,rating:r});
+  for(const k in c.miss)S.missAll[k]=(S.missAll[k]||0)+c.miss[k];
+  cur=null;save();closeModal();hub()}
+
+// ---------- MODE A: Fang skapninger ----------
+const WORDS={1:['sol','hus','katt','hund','is','fisk','båt','mat','lys','sko','bil','tre','sau','bok','lek','vei','hav','fly','egg','ku'],
+2:['ball','hoppe','gress','søt','blå','grønn','snø','øye','nøtt','kråke','sommer','vinter','venn','sterk','glad','skole','eple','bær','ørn','sånn'],
+3:['kjøre','skje','hjerte','gjerne','ikke','også','ingen','hvem','hva','fjell','stille','skjorte','kjole','gjøre','hjem','hvit','kanskje','gjest','tjue','hvorfor'],
+4:['regnbue','trollmann','sommerferie','spennende','eventyr','sjokolade','bursdag','fotball','kjempegøy','hemmelig','skattekart','superkraft','drage','tordenvær','vennskap','morgenmat','juleferie','snøball','klatre','skapning'],
+5:['Jeg fanget en sjelden skapning.','Den har en hemmelig superkraft.','Vi går på eventyr i skogen.','Lynka hopper over fjellet.','Noen gjemmer seg i gresset.','Det er kjempegøy å skrive.','Snøfnugg liker kalde vinterdager.','Flammis sover ved bålet.','Du fant det gylne egget.','Mosling spiser blåbær hver dag.']};
+const LVLNAME={1:'Korte ord',2:'Æ, ø, å og doble bokstaver',3:'Vanskelige lyder (hv, kj, skj, gj)',4:'Lange ord',5:'Hele setninger'};
+const FING={q:0,a:0,z:0,'<':0,w:1,s:1,x:1,e:2,d:2,c:2,r:3,f:3,v:3,t:3,g:3,b:3,y:4,h:4,n:4,u:4,j:4,m:4,i:5,k:5,',':5,o:6,l:6,'.':6,p:7,'ø':7,'-':7,'å':7,'æ':7,' ':8};
+const FCOL=['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff','#e9ecff'];
+const FNAME=['venstre lillefinger','venstre ringfinger','venstre langfinger','venstre pekefinger','høyre pekefinger','høyre langfinger','høyre ringfinger','høyre lillefinger','tommelen'];
+function kbHTML(){const rows=['qwertyuiopå','asdfghjkløæ','<zxcvbnm,.-'];
+  return `<div class="kb">${rows.map((r,i)=>`<div class="r" style="margin-left:${i*18}px">${[...r].map(k=>`<div class="key ${k==='f'||k==='j'?'home':''}" data-k="${k}" style="background:${FCOL[FING[k]]}">${k}</div>`).join('')}</div>`).join('')}<div class="r"><div class="key space" data-k=" " style="background:${FCOL[8]}">mellomrom</div></div></div><div class="fhint" id="fh"></div>`}
+function startFangst(){
+  newSession('fangst');
+  const L=S.lvl.fangst||1;
+  M={level:S.energy==='lav'?Math.max(1,L-1):L,catches:0,goal:goalFor(2,4,6),good:0,bad:0,recent:[],goalShown:false};
+  nextEncounter();
+}
+function nextEncounter(){
+  const boost=!S.caught.some(c=>c.shiny)&&M.catches>=1?.2:.07;
+  M.sp=rnd(SPECIES);M.shiny=Math.random()<boost;M.hits=0;
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🎯 Fang skapninger</h2>
+   <div class="row"><span class="chip" id="lvchip">Nivå ${M.level}: ${LVLNAME[M.level]}</span><span class="chip">Fanget ${M.catches}/${M.goal}</span><button class="small" onclick="endMode()">Ferdig for nå</button></div></div>
+   <div class="scene" style="margin-top:12px" id="scene"><div class="bubble" id="bub">${M.shiny?'✨ En SKINNENDE ':'En vill '}${M.sp.name} dukket opp!</div>
+   <div class="pips">${[0,1,2].map(i=>`<div class="pip" id="pip${i}"></div>`).join('')}</div>
+   <div class="cre" id="cre">${creatureSVG(M.sp,{shiny:M.shiny})}</div></div>
+   <div class="word" id="word"></div>
+   <div class="row" style="justify-content:center"><button class="small" onclick="hearWord()">🔊 Hør ordet</button></div>
+   ${kbHTML()}</div>`;
+  if(M.shiny)sfx.shiny();
+  keyHandler=fangstKey;
+  nextWord();
+}
+function nextWord(){
+  const list=WORDS[M.level].filter(w=>!M.recent.includes(w));
+  M.word=rnd(list.length?list:WORDS[M.level]);M.recent.push(M.word);if(M.recent.length>12)M.recent.shift();
+  M.pos=0;M.err=0;
+  M.hidden=M.level>=3&&M.level<5&&S.energy!=='lav'&&!!norVoice()&&Math.random()<.3;
+  if(M.hidden){$('#bub').textContent='🔊 Hemmelig ord! Lytt og skriv det.';setTimeout(()=>say(M.word),300)}
+  drawWord();
+}
+function hearWord(){say(M.word)}
+function drawWord(){
+  const w=$('#word');if(!w)return;
+  w.className='word'+(M.level>=5?' sentence':'');
+  w.innerHTML=[...M.word].map((ch,i)=>{const cls=i<M.pos?'d':i===M.pos?'c':'t';let show=ch===' '?'&nbsp;':esc(ch);if(M.hidden&&i>=M.pos&&M.err<2)show=i===M.pos?'?':'•';return `<span class="${cls}">${show}</span>`}).join('');
+  document.querySelectorAll('.key').forEach(k=>k.classList.remove('next'));
+  const nx=(M.word[M.pos]||'').toLowerCase();
+  if(!M.hidden||M.err>=2){const kk=document.querySelector(`.key[data-k="${CSS.escape(nx)}"]`);if(kk)kk.classList.add('next')}
+  const fh=$('#fh');if(fh)fh.textContent=(M.hidden&&M.err<2)?'':(nx in FING?'Bruk '+FNAME[FING[nx]]+(M.word[M.pos]!==nx?' + Shift (stor bokstav)':''):'');
+}
+function fangstKey(e){
+  if(e.metaKey||e.ctrlKey||e.altKey||e.key.length!==1)return;
+  e.preventDefault();
+  const exp=M.word[M.pos];if(exp===undefined)return;
+  if(e.key.toLowerCase()===exp.toLowerCase()){
+    M.pos++;cur.letters++;S.egg++;sfx.tick();drawWord();
+    if(M.pos>=M.word.length)wordDone();
+  }else{
+    M.err++;cur.errors++;cur.miss[exp.toLowerCase()]=(cur.miss[exp.toLowerCase()]||0)+1;sfx.bad();
+    const w=$('#word');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');
+    const bk=document.querySelector(`.key[data-k="${CSS.escape(e.key.toLowerCase())}"]`);if(bk){bk.classList.add('bad');setTimeout(()=>bk.classList.remove('bad'),300)}
+    if(M.hidden&&M.err===2)drawWord();
+    if(M.hidden&&M.err===1)say(M.word);
+  }
+}
+function wordDone(){
+  keyHandler=null;cur.words++;S.stars++;sfx.word();
+  if(M.hidden)S.stars+=2;
+  // adapt
+  if(M.err===0){M.good++;M.bad=0}else if(M.err>=3){M.bad++;M.good=0}
+  let lvUp=false;
+  if(M.good>=3&&M.level<5){M.level++;M.good=0;lvUp=true}
+  if(M.bad>=2&&M.level>1){M.level--;M.bad=0}
+  S.lvl.fangst=M.level;
+  cur.extra.maxLevel=Math.max(cur.extra.maxLevel||0,M.level);
+  save();
+  $('#lvchip').textContent=`Nivå ${M.level}: ${LVLNAME[M.level]}`;
+  const cre=$('#cre');cre.classList.remove('wiggle');void cre.offsetWidth;cre.classList.add('wiggle');
+  $('#pip'+M.hits).classList.add('on');M.hits++;
+  $('#bub').textContent=rnd(['Bra!','Supert!','Den ble svimmel!','Nesten fanget!','Treff!','Wow!']);
+  if(lvUp){sfx.up();$('#bub').textContent='🌟 Nivå opp! '+LVLNAME[M.level]}
+  if(M.hits>=3)setTimeout(catchIt,500);else setTimeout(()=>{keyHandler=fangstKey;nextWord()},M.hidden?900:450);
+}
+function catchIt(){
+  const sc=$('#scene');const b=document.createElement('div');b.className='catchball';sc.appendChild(b);
+  setTimeout(()=>$('#cre').classList.add('vanish'),200);
+  sfx.catch();
+  setTimeout(()=>{
+    M.catches++;S.caught.push({sp:M.sp.id,shiny:M.shiny,nick:'',entry:'',stage:1,from:'fangst',at:Date.now()});S.stars+=3;cur.extra.catches=M.catches;save();
+    confetti(M.shiny?120:50);if(M.shiny)sfx.shiny();
+    const goalNow=M.catches>=M.goal&&!M.goalShown;
+    modal(`<div style="width:200px;margin:auto">${creatureSVG(M.sp,{shiny:M.shiny})}</div><h1>${M.shiny?'✨ SKINNENDE ':''}${M.sp.name} ble fanget!</h1>
+     <span class="badge" style="background:${M.sp.tc}">${M.sp.type}</span>
+     ${goalNow?`<h2 style="margin-top:16px">🎉 Du klarte dagens mål!</h2><p>Vil du fortsette eller ta en pause?</p><div class="row" style="justify-content:center"><button class="ok" onclick="closeModal();nextEncounter()">Fang en til!</button><button onclick="closeModal();endMode()">Ferdig for nå</button></div>`
+     :`<div class="row" style="justify-content:center;margin-top:16px"><button class="primary" onclick="closeModal();nextEncounter()">Neste skapning →</button><button onclick="closeModal();endMode()">Ferdig for nå</button></div>`}`);
+    if(goalNow)M.goalShown=true;
+  },1500);
+}
+
+// ---------- MODE B: Skapningsforsker ----------
+const PROMPTS=[
+ {q:'Hvor bor {n}?',st:'{n} bor ',bank:['i skogen','under en stein','i et hult tre','ved havet','oppå et fjell','inne i en vulkan','i en hemmelig hule']},
+ {q:'Hva liker {n} å spise?',st:'Den liker å spise ',bank:['bær','sjokolade','lyn','snøfnugg','pizza','stjernestøv','gamle sokker']},
+ {q:'Hva er den hemmelige superkraften til {n}?',st:'Superkraften er at den kan ',bank:['fly','bli usynlig','snakke med dyr','lage regnbuer','teleportere','skyte bobler']},
+ {q:'Hva gjør {n} når den blir sint?',st:'Når den blir sint, ',bank:['blåser den røyk','blir den knallrød','gjemmer den seg','hopper den opp og ned','synger den høyt']},
+ {q:'Hvem er bestevennen til {n}, og hvorfor?',st:'Bestevennen er ',bank:['fordi','de leker','de deler','alltid','sammen']},
+ {q:'Hva er {n} aller mest redd for?',st:'{n} er mest redd for ',bank:['torden','mørket','Rotemakeren','edderkopper','badekar']},
+ {q:'Ville {n} vunnet mot favoritt-Pokémonen din? Hvorfor?',st:'',bank:['sterkere','raskere','smartere','fordi','uavgjort']},
+];
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+function startForsker(idx){
+  newSession('forsker');
+  let sp,existing=null;
+  if(typeof idx==='number'){existing=idx;sp=SP(S.caught[idx].sp)}
+  else{const unseen=SPECIES.filter(s=>!S.caught.some(c=>c.sp===s.id&&c.entry));sp=rnd(unseen.length?unseen:SPECIES)}
+  const n=goalFor(1,2,3);
+  M={sp,existing,shiny:existing!==null?S.caught[existing].shiny:Math.random()<.1,stage:1,nick:existing!==null?S.caught[existing].nick:'',prompts:shuffle(PROMPTS).slice(0,n),i:0,answers:[],th:goalFor([6,12],[12,25],[18,35])};
+  if(existing!==null)return forskerName();
+  app.innerHTML=`<div class="card center"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🔬 Skapningsforsker</h2><button class="small" onclick="endMode()">Ferdig for nå</button></div>
+   <p style="font-size:1.3rem">Du har funnet spor av en <b>ukjent skapning</b> …</p><div style="width:240px;margin:auto" id="cre">${creatureSVG(sp,{unknown:true})}</div>
+   <button class="primary" onclick="reveal()">🔍 Undersøk</button></div>`;
+}
+function reveal(){sfx[M.shiny?'shiny':'catch']();$('#cre').classList.add('evolve');$('#cre').innerHTML=creatureSVG(M.sp,{shiny:M.shiny,mood:'surprised'});setTimeout(forskerName,1300)}
+function forskerName(){
+  app.innerHTML=`<div class="card center"><div style="width:220px;margin:auto">${creatureSVG(M.sp,{shiny:M.shiny})}</div>
+   <h2>${M.shiny?'✨ En skinnende ':'Det er en '}${M.sp.name}! <span class="badge" style="background:${M.sp.tc}">${M.sp.type}</span></h2>
+   <p style="font-size:1.2rem">Gi den et kallenavn (eller trykk OK for å beholde ${M.sp.name}):</p>
+   <div class="row" style="max-width:480px;margin:0 auto"><input id="nick" value="${esc(M.nick)}" placeholder="${M.sp.name}" autocomplete="off" onkeydown="if(event.key==='Enter')setNick()"><button class="primary" onclick="setNick()">OK</button></div></div>`;
+  setTimeout(()=>$('#nick').focus(),50);
+}
+function setNick(){M.nick=$('#nick').value.trim();if(M.nick)cur.letters+=M.nick.length;forskerPrompt()}
+const nm=()=>M.nick||M.sp.name;
+const totalWords=()=>M.answers.reduce((a,x)=>a+x.own,0);
+function ownWords(t,st){return t.startsWith(st)?Math.max(0,wc(t)-wc(st)):wc(t)}
+function forskerPrompt(){
+  const p=M.prompts[M.i],st=p.st.replace('{n}',nm());
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🔬 Forskerdagbok – ${esc(nm())}</h2><span class="chip">Spørsmål ${M.i+1}/${M.prompts.length}</span></div>
+   <div class="dexcard" style="margin-top:12px"><div class="center"><div id="cre" style="width:220px;margin:auto">${creatureSVG(M.sp,{shiny:M.shiny,stage:M.stage})}</div>
+     <div class="meter"><div id="evm" style="width:0"></div></div><small class="muted" id="evt"></small></div>
+    <div><h2>${esc(p.q.replace('{n}',nm()))}</h2>
+     <textarea id="ta" spellcheck="false" oninput="taInput()">${esc(st)}</textarea>
+     <div><span class="chip" id="ch1">Stor forbokstav</span><span class="chip" id="ch2">Punktum til slutt</span><span class="chip" id="ch3">Minst 5 egne ord</span></div>
+     <div class="bank"><small class="muted">Idéer:</small> ${p.bank.map(b=>`<span>${esc(b)}</span>`).join('')}</div>
+     <div class="row" style="margin-top:12px"><button class="ok" onclick="nextPrompt()">${M.i+1<M.prompts.length?'Neste spørsmål →':'Ferdig! Vis kortet'}</button><button class="small" onclick="say($('#ta').value)">🔊 Les opp</button></div></div></div></div>`;
+  M.st=st;const ta=$('#ta');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);taInput();
+}
+function taInput(){
+  const t=$('#ta').value,own=ownWords(t,M.st),tot=totalWords()+own;
+  const c1=/^[A-ZÆØÅ]/.test(t.trim()),c2=/[.!?]$/.test(t.trim()),c3=own>=5;
+  ['ch1','ch2','ch3'].forEach((id,i)=>$('#'+id).classList.toggle('on',[c1,c2,c3][i]));
+  const [a,b]=M.th,next=M.stage===1?a:b;
+  $('#evm').style.width=Math.min(100,tot/next*100)+'%';
+  $('#evt').textContent=M.stage>=3?'Fullt utviklet! 🌟':`${tot}/${next} ord til neste utvikling`;
+  const ns=tot>=b?3:tot>=a?2:1;
+  if(ns>M.stage){M.stage=ns;const c=$('#cre');c.innerHTML=creatureSVG(M.sp,{shiny:M.shiny,stage:M.stage,mood:'surprised'});c.classList.remove('evolve');void c.offsetWidth;c.classList.add('evolve');sfx.up();confetti(40);S.stars+=5;save();cur.extra.evolutions=(cur.extra.evolutions||0)+1;taInput()}
+}
+function nextPrompt(){
+  const t=$('#ta').value.trim(),own=ownWords(t,M.st.trim());
+  if(own<1){$('#ta').classList.add('shake');setTimeout(()=>$('#ta').classList.remove('shake'),300);return}
+  const bonus=(/^[A-ZÆØÅ]/.test(t)?1:0)+(/[.!?]$/.test(t)?1:0);S.stars+=bonus+1;
+  M.answers.push({q:M.prompts[M.i].q,t,own});cur.words+=own;cur.letters+=t.length;M.i++;save();
+  if(M.i<M.prompts.length)forskerPrompt();else forskerCard();
+}
+function forskerCard(){
+  const entry=M.answers.map(a=>a.t).join(' ');
+  const rec={sp:M.sp.id,shiny:M.shiny,nick:M.nick,entry,stage:M.stage,from:'forsker',at:Date.now()};
+  if(M.existing!==null)Object.assign(S.caught[M.existing],{nick:M.nick,entry,stage:Math.max(M.stage,S.caught[M.existing].stage||1)});else S.caught.push(rec);
+  cur.extra.stage=M.stage;save();confetti(70);sfx.catch();
+  app.innerHTML=`<div class="card"><h2>📖 Nytt kort i samlingen!</h2>${cardHTML(rec)}
+   <div class="row" style="margin-top:16px"><button class="primary" onclick="say(${esc(JSON.stringify(nm()+'. '+entry))})">🔊 Les kortet høyt</button><button onclick="endMode()">Tilbake</button></div></div>`;
+}
+function cardHTML(c){const sp=SP(c.sp);
+  return `<div class="dexcard" style="background:linear-gradient(135deg,${sp.c2},#fff);border:6px solid ${sp.tc};border-radius:24px;padding:16px">
+  <div>${creatureSVG(sp,{shiny:c.shiny,stage:c.stage||1})}</div>
+  <div><h1 style="margin:0">${c.shiny?'✨ ':''}${esc(c.nick||sp.name)}</h1><div class="muted">${c.nick?sp.name+' · ':''}<span class="badge" style="background:${sp.tc}">${sp.type}</span> ${c.stage>1?'· Utviklet '+'⭐'.repeat(c.stage-1):''}</div>
+  <p style="font-size:1.3rem">${c.entry?esc(c.entry):'<span class="muted">Ingen forskertekst ennå.</span>'}</p>
+  ${c.entry?`<small class="muted">Skrevet av forsker ${esc(S.name)}</small>`:''}</div></div>`}
+
+// ---------- MODE C: Ordbyen ----------
+const FIX=[
+ {s:'Vi skal bade i vanet i dag.',w:'vanet',c:'vannet',why:'Vannet har dobbel n. Kort vokal før konsonanten → dobbel konsonant.',l:1},
+ {s:'Hunden min er veldig snil.',w:'snil',c:'snill',why:'Snill har dobbel l.',l:1},
+ {s:'Mamma kjøpte melk på butiken.',w:'butiken',c:'butikken',why:'Butikken har dobbel k.',l:1},
+ {s:'Lynka kan hope veldig høyt.',w:'hope',c:'hoppe',why:'Hoppe har dobbel p fordi o-en er kort.',l:1},
+ {s:'Vi hadde gym på skollen.',w:'skollen',c:'skolen',why:'Skolen har lang o, derfor bare én l.',l:1},
+ {s:'Skyggis gjemmer seg i morket.',w:'morket',c:'mørket',why:'Mørket skrives med ø.',l:1},
+ {s:'Vem har spist kaken min?',w:'Vem',c:'Hvem',why:'Mange spørreord starter med hv: hvem, hva, hvor, hvorfor.',l:2},
+ {s:'Vi skal sjøre til hytta i helgen.',w:'sjøre',c:'kjøre',why:'Kjøre skrives med kj.',l:2},
+ {s:'Jeg jorde leksene i går.',w:'jorde',c:'gjorde',why:'Gjorde har en stum g foran j.',l:2},
+ {s:'Kan du jelpe meg med oppgaven?',w:'jelpe',c:'hjelpe',why:'Hjelpe har stum h, akkurat som hjem og hjerte.',l:2},
+ {s:'Hun sjønner ikke vitsen.',w:'sjønner',c:'skjønner',why:'Skjønner skrives med skj.',l:2},
+ {s:'Det var så kalt ute i dag.',w:'kalt',c:'kaldt',why:'Kald + t = kaldt. D-en er stum, men den skal være med.',l:2},
+ {s:'Jeg liker og tegne drager.',w:'og',c:'å',why:'Å står foran et verb: å tegne, å lese. Og binder sammen: katt og hund.',l:3},
+ {s:'Vi spiste pizza å drakk brus.',w:'å',c:'og',why:'Og binder sammen to ting: spiste pizza og drakk brus.',l:3},
+ {s:'Jeg så de i parken i går.',w:'de',c:'dem',why:'Jeg så hvem? Når noen andre gjør noe med dem, skriver vi dem.',l:3},
+ {s:'Dem kom for sent til skolen.',w:'Dem',c:'De',why:'Når de selv gjør noe (de kom), skriver vi de.',l:3},
+ {s:'Filmen var veldig spenende.',w:'spenende',c:'spennende',why:'Spennende har dobbel n i midten.',l:3},
+ {s:'Hvorfår er himmelen blå?',w:'Hvorfår',c:'Hvorfor',why:'Hvorfor skrives med o, selv om vi sier å.',l:3},
+];
+const ROTE=['Rotemakeren har vært her! Et skilt er feil.','Hehe, sier Rotemakeren. Klarer du å finne feilen?','En skapning sitter fast i et bur. Rett feilen, så åpnes buret!','Rotemakeren har sølt blekk på dette skiltet …'];
+const strip=w=>w.replace(/[.,!?]/g,'');
+function startRydd(){newSession('rydd');const L=S.lvl.rydd||1;M={level:S.energy==='lav'?1:L,done:0,goal:goalFor(3,5,7),good:0,bad:0,used:[]};nextRydd()}
+function nextRydd(){
+  let pool=FIX.filter(f=>f.l===M.level&&!M.used.includes(f.s));if(!pool.length)pool=FIX.filter(f=>!M.used.includes(f.s));if(!pool.length){M.used=[];pool=FIX}
+  M.item=rnd(pool);M.used.push(M.item.s);M.cw=0;M.tw=0;M.sp=rnd(SPECIES);M.phase='find';
+  const words=M.item.s.split(' ');
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🗺️ Ordbyen</h2><div class="row"><span class="chip">Befridd ${M.done}/${M.goal}</span><button class="small" onclick="endMode()">Ferdig for nå</button></div></div>
+   <p class="center" style="font-size:1.2rem">${rnd(ROTE)}</p>
+   <div class="cage" id="cage"><div style="width:180px">${creatureSVG(M.sp,{mood:'surprised'})}</div><div class="bars"></div></div>
+   <div class="sent" id="sent">${words.map((w,i)=>`<button id="w${i}" onclick="pickWord(${i})">${esc(w)}</button>`).join(' ')}</div>
+   <p class="center muted" id="msg">Trykk på ordet som er skrevet feil.</p><div id="fix"></div></div>`;
+}
+function pickWord(i){
+  if(M.phase!=='find')return;
+  const words=M.item.s.split(' ');
+  if(strip(words[i])===M.item.w){
+    M.phase='type';M.wi=i;$('#w'+i).classList.add('wrong');sfx.word();
+    $('#msg').textContent='Ja! Det ordet er feil. 🕵️';
+    $('#fix').innerHTML=`<div class="row" style="max-width:520px;margin:0 auto"><input id="fx" placeholder="Skriv det riktig" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkFix()"><button class="ok" onclick="checkFix()">Sjekk</button></div><p class="center muted" id="fmsg"></p>`;
+    setTimeout(()=>$('#fx').focus(),50);
+  }else{
+    M.cw++;sfx.bad();const b=$('#w'+i);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    $('#msg').textContent=rnd(['Hmm, det ordet ser riktig ut. Prøv et annet!','Nesten! Se nøye på de andre ordene.','Det ordet er faktisk riktig 👍']);
+    if(M.cw>=2){const k=M.item.s.split(' ').findIndex(w=>strip(w)===M.item.w);$('#w'+k).classList.add('glow');$('#msg').textContent='Psst … se på det glødende ordet!'}
+  }
+}
+function checkFix(){
+  const v=$('#fx').value.trim();
+  if(v.toLowerCase()===M.item.c.toLowerCase()){
+    cur.words++;cur.letters+=v.length;S.egg+=v.length;S.stars+=2;
+    const perfect=M.cw===0&&M.tw===0;
+    if(perfect){M.good++;M.bad=0}else if(M.cw>=2||M.tw>=2){M.bad++;M.good=0}
+    let up=false;if(M.good>=2&&M.level<3){M.level++;M.good=0;up=true}if(M.bad>=2&&M.level>1){M.level--;M.bad=0}
+    S.lvl.rydd=M.level;cur.extra.maxLevel=Math.max(cur.extra.maxLevel||0,M.level);
+    const words=M.item.s.split(' '),orig=words[M.wi],punct=orig.slice(strip(orig).length);
+    const b=$('#w'+M.wi);b.classList.remove('wrong');b.classList.add('fixed');b.textContent=M.item.c+punct;
+    $('#fix').innerHTML=`<div class="why">✅ <b>Riktig!</b> ${esc(M.item.why)}</div>`;
+    $('#cage').classList.add('open');sfx.catch();confetti(40);
+    M.done++;cur.extra.freed=M.done;
+    S.caught.push({sp:M.sp.id,shiny:false,nick:'',entry:'',stage:1,from:'rydd',at:Date.now()});save();
+    $('#msg').textContent=`${M.sp.name} er fri og blir med i samlingen din! ${up?'🌟 Nivå opp!':''}`;
+    if(up)sfx.up();
+    const goalNow=M.done===M.goal;
+    $('#fix').innerHTML+=goalNow?`<div class="center" style="margin-top:16px"><h2>🎉 Rotemakeren flykter! Dagens mål er klart.</h2><div class="row" style="justify-content:center"><button class="ok" onclick="nextRydd()">Ett skilt til!</button><button onclick="endMode()">Ferdig for nå</button></div></div>`
+      :`<div class="center" style="margin-top:16px"><button class="primary" onclick="nextRydd()">Neste skilt →</button></div>`;
+  }else{
+    M.tw++;cur.errors++;sfx.bad();const x=$('#fx');x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake');
+    $('#fmsg').innerHTML=M.tw>=2?`Det riktige er <b>${esc(M.item.c)}</b>. Skriv det av, så åpner vi buret!`:'Nesten! Prøv en gang til.';
+  }
+}
+
+// ---------- collection ----------
+function collection(){
+  clearVisitor();
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📖 Samlingen min</h2><button class="small" onclick="hub()">Tilbake</button></div>
+  <p class="muted">${S.caught.length} skapninger. Trykk på en for å se kortet, eller skriv forskertekst om den.</p>
+  <div class="dex">${S.caught.map((c,i)=>({c,i})).reverse().map(({c,i})=>{const sp=SP(c.sp);return `<div class="dexc" onclick="showCard(${i})">${creatureSVG(sp,{shiny:c.shiny,stage:c.stage||1})}<div class="nm">${c.shiny?'✨ ':''}${esc(c.nick||sp.name)}</div><span class="badge" style="background:${sp.tc}">${sp.type}</span>${c.entry?' 📝':''}</div>`}).join('')||'<p>Ingen ennå – gå og fang noen!</p>'}</div></div>`;
+}
+function showCard(i){const c=S.caught[i],sp=SP(c.sp);
+  app.innerHTML=`<div class="card">${cardHTML(c)}<div class="row" style="margin-top:16px">
+  ${c.entry?`<button class="primary" onclick="say(${esc(JSON.stringify((c.nick||sp.name)+'. '+c.entry))})">🔊 Les høyt</button>`:`<button class="primary" onclick="startForsker(${i})">🔬 Skriv om den</button>`}
+  <button onclick="collection()">Tilbake</button></div></div>`}
+
+// ---------- parent page ----------
+function parent_(){
+  clearVisitor();
+  const L=S.log,modes={fangst:'🎯 Fang',forsker:'🔬 Forsker',rydd:'🗺️ Ordbyen'};
+  const sum=Object.keys(modes).map(m=>{const l=L.filter(x=>x.mode===m);const r=l.filter(x=>x.rating);return `<tr><td>${modes[m]}</td><td>${l.length}</td><td>${Math.round(l.reduce((a,x)=>a+x.secs,0)/60)} min</td><td>${l.reduce((a,x)=>a+x.words,0)}</td><td>${r.length?(r.reduce((a,x)=>a+x.rating,0)/r.length).toFixed(1):'–'} / 4</td></tr>`}).join('');
+  const miss=Object.entries(S.missAll).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`<span class="chip">${k===' '?'mellomrom':esc(k)} ×${v}</span>`).join('')||'–';
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">For voksne</h2><button class="small" onclick="hub()">Tilbake</button></div>
+  <h3>Per spillmodus</h3><table><tr><th>Modus</th><th>Økter</th><th>Tid</th><th>Ord</th><th>Hennes vurdering</th></tr>${sum}</table>
+  <p>Nivå nå: Fang ${S.lvl.fangst}/5 · Ordbyen ${S.lvl.rydd}/3</p>
+  <h3>Taster som oftest blir feil</h3><div>${miss}</div>
+  <h3>Alle økter</h3><table><tr><th>Når</th><th>Modus</th><th>Energi</th><th>Tid</th><th>Ord</th><th>Bokstaver</th><th>Feil</th><th>Vurdering</th></tr>
+  ${L.slice().reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleString('nb-NO',{dateStyle:'short',timeStyle:'short'})}</td><td>${modes[x.mode]}</td><td>${x.energy}</td><td>${Math.round(x.secs/60*10)/10} min</td><td>${x.words}</td><td>${x.letters}</td><td>${x.errors}</td><td>${['','😴','😐','🙂','🤩'][x.rating]||''}</td></tr>`).join('')}</table>
+  <h3>Flytt fremgang til en annen datamaskin</h3>
+  <p class="muted">Kopier koden her, send den til deg selv (e-post e.l.), og lim den inn under «Hent fremgang» på den andre maskinen. Det som er der fra før, blir erstattet.</p>
+  <div class="row"><button onclick="exportCode()">📤 Lag flyttekode</button><button onclick="importCode()">📥 Hent fremgang</button></div><div id="mv"></div>
+  <div class="row" style="margin-top:16px"><button onclick="copyData()">📋 Kopier data (til Claude)</button><button class="small" onclick="if(confirm('Slette all fremgang? Dette kan ikke angres.')){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();start()}">Nullstill alt</button></div><p class="muted" id="cpm"></p></div>`;
+}
+function copyData(){const d=JSON.stringify({log:S.log,lvl:S.lvl,missAll:S.missAll,caught:S.caught.length,entries:S.caught.filter(c=>c.entry).map(c=>c.entry)},null,1);
+  (navigator.clipboard?navigator.clipboard.writeText(d):Promise.reject()).then(()=>$('#cpm').textContent='Kopiert! Lim det inn i samtalen med Claude.').catch(()=>{$('#cpm').innerHTML=`<textarea style="font-size:.8rem">${esc(d)}</textarea>`})}
+
+function exportCode(){const code='OF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#mv').innerHTML=`<textarea id="mvt" style="font-size:.8rem;margin-top:8px" readonly>${code}</textarea><p class="muted" id="mvm"></p>`;
+  const t=$('#mvt');t.select();(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>$('#mvm').textContent='Koden er kopiert.').catch(()=>$('#mvm').textContent='Merk teksten og kopier den.')}
+function importCode(){
+  $('#mv').innerHTML=`<textarea id="mvt" style="font-size:.8rem;margin-top:8px" placeholder="Lim inn koden som starter med OF1:"></textarea><button class="ok" onclick="doImport()">Hent</button><p class="muted" id="mvm"></p>`}
+function doImport(){
+  try{const c=$('#mvt').value.trim();if(!c.startsWith('OF1:'))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(!Array.isArray(d.caught))throw 0;
+    if(!confirm(`Hente fremgang for ${d.name||'ukjent'} med ${d.caught.length} skapninger? Fremgangen på denne maskinen blir erstattet.`))return;
+    S=Object.assign(fresh(),d);save();parent_();alert('Fremgangen er hentet!')}
+  catch(e){$('#mvm').textContent='Koden virker ikke. Sjekk at hele koden er med.'}}
+
+start();
+</script>
+</body>
+</html>
